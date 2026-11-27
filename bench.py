@@ -1,0 +1,40 @@
+import torch.distributed as dist
+import torch.multiprocessing as mp
+import os
+import time
+import sys
+
+import algorithms.allgather as allgather
+
+def run_process(rank: int, nproc: int, size: int, fn: Callable[[int, int, int], None], precomputed = None):
+    os.environ["MASTER_ADDR"] = "127.0.0.1"
+    os.environ["MASTER_PORT"] = "29500"
+    dist.init_process_group("gloo", rank=rank, world_size=nproc)
+    fn(rank, nproc, size, precomputed)
+
+def run_test(nproc = 2, size = 1000, fn: Callable[[int, int, int], None] = allgather.ring):
+  if nproc < 2:
+    print("nproc must be at least 2", file=sys.stderr)
+    return
+  if size < 1000:
+    print("size must be at least 1000", file=sys.stderr)
+    return
+
+  if fn == allgather.recursive_double and nproc & (nproc - 1) != 0:
+    print("nproc must be a power of 2 for allgather.recursive_double")
+    return
+
+  start = time.perf_counter()
+  processes = []
+  for rank in range(nproc):
+    if fn == allgather.swing:
+      have_at = allgather.swing_schedule(nproc)
+      p = mp.Process(target = run_process, args = (rank, nproc, size, fn, have_at))
+    else:
+      p = mp.Process(target = run_process, args = (rank, nproc, size, fn))
+    p.start()
+    processes.append(p)
+  for p in processes:
+    p.join()
+  end = time.perf_counter()
+  print(f"Done in {(end - start) * 1000:.2f} ms")
