@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 
 import algorithms.allgather as allgather
 import algorithms.broadcast as broadcast
-from bench import run_test
+from bench import run_test, size_label
 
 KB = 1024
 MB = 1024 * KB
@@ -21,16 +21,11 @@ BROADCAST = {
 }
 
 SIZES = [KB * 2**i for i in range(17)]  # 1KB to 64MB
-MEDIUM_NPROC = 8
-MEDIUM_SIZE = 1 * MB
+MEDIUM_NPROC = 4
+MEDIUM_SIZE = 256 * KB
 ALLGATHER_NPROCS = [2, 4, 8, 16]
 BROADCAST_NPROCS = list(range(2, 17))
 REPEATS = 3
-
-
-def size_label(size):
-    return f"{size // MB}MB" if size >= MB else f"{size // KB}KB"
-
 
 def time_ms(fn, nproc, size):
     return statistics.median(run_test(nproc, size, fn) for _ in range(REPEATS))

@@ -7,6 +7,12 @@ from typing import Callable
 
 import algorithms.allgather as allgather
 
+KB = 1024
+MB = 1024 * KB
+
+def size_label(size):
+    return f"{size // MB}MB" if size >= MB else f"{size // KB}KB"
+
 def run_process(rank: int, nproc: int, size: int, fn: Callable[[int, int, int], None], precomputed = None):
     os.environ["MASTER_ADDR"] = "127.0.0.1"
     os.environ["MASTER_PORT"] = "29500"
@@ -25,6 +31,7 @@ def run_test(nproc = 2, size = 1000, fn: Callable[[int, int, int], None] = allga
     print("nproc must be a power of 2 for allgather.recursive_double")
     return
 
+  print(f"[*] Starting test: nproc = {nproc} size = {size_label(size)} fn = {fn}")
   start = time.perf_counter()
   processes = []
   for rank in range(nproc):
@@ -39,5 +46,5 @@ def run_test(nproc = 2, size = 1000, fn: Callable[[int, int, int], None] = allga
     p.join()
   end = time.perf_counter()
   elapsed_ms = (end - start) * 1000
-  print(f"Done in {elapsed_ms:.2f} ms")
+  print(f"[*] Done in {elapsed_ms:.2f} ms")
   return elapsed_ms
