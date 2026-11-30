@@ -20,7 +20,7 @@ BROADCAST = {
     "Binomial tree": broadcast.binomial_tree,
 }
 
-SIZES = [KB * 2**i for i in range(17)]  # 1KB to 64MB
+SIZES = [KB * 2**i for i in range(15)]  # 1KB to 16MB
 MEDIUM_NPROC = 8
 MEDIUM_SIZE = 1 * MB
 ALLGATHER_NPROCS = [2, 4, 8, 16]
@@ -40,7 +40,7 @@ def save_csv(path, x_name, xs, results):
 
 def plot_vs_size(name, algorithms):
     results = {label: [time_ms(fn, MEDIUM_NPROC, s) for s in SIZES] for label, fn in algorithms.items()}
-    save_csv(f"{name.lower()}_size.csv", "size_bytes", SIZES, results)
+    save_csv(f"results/{name.lower()}_size.csv", "size_bytes", SIZES, results)
 
     plt.figure()
     for label, times in results.items():
@@ -53,12 +53,12 @@ def plot_vs_size(name, algorithms):
     plt.title(f"{name}: {MEDIUM_NPROC} ranks")
     plt.legend()
     plt.grid(alpha=0.3)
-    plt.savefig(f"{name.lower()}_size.png", dpi=150)
+    plt.savefig(f"results/{name.lower()}_size.png", dpi=150)
 
 
 def plot_vs_nproc(name, algorithms, nprocs):
     results = {label: [time_ms(fn, n, MEDIUM_SIZE) for n in nprocs] for label, fn in algorithms.items()}
-    save_csv(f"{name.lower()}_nproc.csv", "nproc", nprocs, results)
+    save_csv(f"results/{name.lower()}_nproc.csv", "nproc", nprocs, results)
 
     plt.figure()
     for label, times in results.items():
@@ -69,7 +69,7 @@ def plot_vs_nproc(name, algorithms, nprocs):
     plt.title(f"{name}: {size_label(MEDIUM_SIZE)} message")
     plt.legend()
     plt.grid(alpha=0.3)
-    plt.savefig(f"{name.lower()}_nproc.png", dpi=150)
+    plt.savefig(f"results/{name.lower()}_nproc.png", dpi=150)
 
 
 if __name__ == "__main__":
