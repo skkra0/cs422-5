@@ -3,6 +3,7 @@ import torch.multiprocessing as mp
 import os
 import time
 import sys
+from typing import Callable
 
 import algorithms.allgather as allgather
 
@@ -37,4 +38,6 @@ def run_test(nproc = 2, size = 1000, fn: Callable[[int, int, int], None] = allga
   for p in processes:
     p.join()
   end = time.perf_counter()
-  print(f"Done in {(end - start) * 1000:.2f} ms")
+  elapsed_ms = (end - start) * 1000
+  print(f"Done in {elapsed_ms:.2f} ms")
+  return elapsed_ms
