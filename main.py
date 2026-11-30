@@ -21,8 +21,8 @@ BROADCAST = {
 }
 
 SIZES = [KB * 2**i for i in range(17)]  # 1KB to 64MB
-MEDIUM_NPROC = 4
-MEDIUM_SIZE = 256 * KB
+MEDIUM_NPROC = 8
+MEDIUM_SIZE = 1 * MB
 ALLGATHER_NPROCS = [2, 4, 8, 16]
 BROADCAST_NPROCS = list(range(2, 17))
 REPEATS = 3
