@@ -1,6 +1,9 @@
 import csv
 import statistics
 
+import matplotlib
+# the default macOS GUI backend makes forked ranks segfault once a figure has been drawn
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 import algorithms.allgather as allgather
@@ -54,6 +57,7 @@ def plot_vs_size(name, algorithms):
     plt.legend()
     plt.grid(alpha=0.3)
     plt.savefig(f"results/{name.lower()}_size.png", dpi=150)
+    plt.close()
 
 
 def plot_vs_nproc(name, algorithms, nprocs):
@@ -70,6 +74,7 @@ def plot_vs_nproc(name, algorithms, nprocs):
     plt.legend()
     plt.grid(alpha=0.3)
     plt.savefig(f"results/{name.lower()}_nproc.png", dpi=150)
+    plt.close()
 
 
 if __name__ == "__main__":
